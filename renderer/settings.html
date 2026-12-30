@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>OBS Deck — Настройки</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --primary: #6c5ce7;
+      --primary-light: #a29bfe;
+      --primary-dark: #4834d4;
+      --success: #00b894;
+      --danger: #ff6b6b;
+      --warning: #fdcb6e;
+      --bg-dark: #0a0e1a;
+      --bg-panel: #141b2d;
+      --bg-card: rgba(255,255,255,0.04);
+      --text-primary: #e8e8e8;
+      --text-secondary: #8a8fa8;
+      --text-muted: #5a5f7a;
+      --border-color: rgba(108,92,231,0.18);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.45);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: radial-gradient(ellipse at 20% 0%, #171c36 0%, #0a0e1a 70%);
+      color: var(--text-primary);
+      padding: 14px;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+    h1 { font-size: 18px; margin: 0 0 14px; color: var(--text-primary); }
+    h2 { font-size: 15px; margin: 0; color: var(--primary-light); }
+
+    /* Секции */
+    .section {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .section-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; cursor: pointer; user-select: none;
+      background: rgba(255,255,255,0.025);
+    }
+    .section-header:hover { background: rgba(108,92,231,0.08); }
+    .section-header .arrow {
+      display: inline-block; width: 12px; color: var(--primary-light);
+      transition: transform 0.15s; font-size: 11px;
+    }
+    .section.open .section-header .arrow { transform: rotate(90deg); }
+    .section-body {
+      display: none; padding: 14px; border-top: 1px solid var(--border-color);
+    }
+    .section.open .section-body { display: block; }
+
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    label { min-width: 90px; color: var(--text-secondary); }
+    input[type="text"], input[type="password"], input[type="number"], select {
+      background-color: #1b2238;
+      color: #e8e8e8;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      flex: 1;
+      min-width: 100px;
+      appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a29bfe' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 14px rgba(108,92,231,0.25);
+    }
+    select option {
+      background-color: #1b2238;
+      color: #e8e8e8;
+    }
+    select option:checked,
+    select option:hover {
+      background-color: #6c5ce7;
+      color: #fff;
+    }
+    button {
+      background: rgba(255,255,255,0.04);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 7px 14px; cursor: pointer; font-size: 14px;
+      font-family: inherit; transition: all .15s;
+    }
+    button:hover:not(:disabled) {
+      background: rgba(108,92,231,0.18);
+      border-color: rgba(108,92,231,0.4);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.primary:hover:not(:disabled) { background: var(--primary-dark); }
+    button.danger { background: rgba(255,107,107,0.15); border-color: rgba(255,107,107,0.3); color: var(--danger); }
+    button.danger:hover:not(:disabled) { background: rgba(255,107,107,0.3); color: #fff; }
+    button.preset-active {
+      border-color: var(--primary); background: rgba(108,92,231,0.25); color: #fff;
+    }
+
+    .status {
+      padding: 9px 12px; border-radius: var(--radius-sm);
+      margin: 8px 0; font-weight: 500; font-size: 13px;
+    }
+    .status.disconnected { background: rgba(255,255,255,0.05); color: var(--text-secondary); }
+    .status.connecting, .status.reconnecting { background: rgba(253,203,110,0.15); color: var(--warning); }
+    .status.connected { background: rgba(0,184,148,0.15); color: #7df0d0; }
+    .status.error, .status.auth-failed { background: rgba(255,107,107,0.15); color: var(--danger); }
+
+    .log {
+      background: #05070d;
+      color: #9aa3c0;
+      padding: 10px; border-radius: var(--radius-sm);
+      height: 140px; overflow-y: auto;
+      font-family: Consolas, monospace; font-size: 12px;
+      white-space: pre-wrap;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Редактор колоды */
+    .page-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .page-item {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm); padding: 5px 10px; cursor: pointer;
+      font-size: 13px;
+    }
+    .page-item.active { border-color: var(--primary); background: rgba(108,92,231,0.18); }
+    .page-item button {
+      background: transparent; border: none; color: var(--text-muted);
+      cursor: pointer; padding: 2px 4px; font-size: 12px;
+    }
+    .page-item button:hover { color: #fff; }
+
+    .editor-grid {
+      display: grid; gap: 6px;
+      background: rgba(0,0,0,0.35); padding: 10px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-color);
+      min-height: 150px; grid-auto-rows: minmax(54px, 1fr);
+    }
+    .editor-row { display: flex; gap: 6px; min-width: 0; min-height: 0; }
+    .editor-row .editor-cell { flex: 1 1 0; min-width: 0; }
+    .editor-cell {
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(108,92,231,0.3);
+      border-radius: var(--radius-sm);
+      min-height: 60px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      cursor: pointer; font-size: 11px; text-align: center;
+      padding: 4px; overflow: hidden; transition: all .15s;
+    }
+    .editor-cell:hover { border-color: var(--primary); }
+    .editor-cell.has-button {
+      border-style: solid; border-color: rgba(108,92,231,0.4);
+      background: rgba(108,92,231,0.12);
+    }
+    .editor-cell.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(108,92,231,0.35);
+    }
+    .editor-cell.drag-over {
+      border-color: var(--warning); background: rgba(253,203,110,0.12);
+    }
+    .editor-cell .cell-label { font-weight: 600; color: var(--text-primary); }
+    .editor-cell .cell-action { color: var(--text-muted); font-size: 10px; margin-top: 2px; }
+    .editor-cell .cell-empty { color: rgba(108,92,231,0.6); font-size: 20px; }
+
+    input[type="color"] {
+      width: 44px; height: 30px; padding: 0;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm); cursor: pointer;
+    }
+    input[type="range"] { accent-color: var(--primary); background: transparent; }
+    #buttonEditor h3 {
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px; margin: 16px 0 8px;
+      font-size: 13px; color: var(--primary-light);
+    }
+    .icon-preview {
+      width: 32px; height: 32px; object-fit: contain;
+      background: rgba(0,0,0,0.4); border: 1px solid var(--border-color);
+      border-radius: 6px;
+    }
+
+    /* Карточки действий */
+    .action-card {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 10px; margin-bottom: 10px;
+    }
+    .action-card .row { margin-bottom: 8px; }
+    .action-card .row:last-child { margin-bottom: 0; }
+    .action-del {
+      background: rgba(255,107,107,0.15); border-color: rgba(255,107,107,0.3);
+      color: var(--danger); padding: 4px 9px;
+    }
+    .action-del:hover { background: rgba(255,107,107,0.3); color: #fff; }
+
+    /* Модальное окно */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5,7,13,0.75);
+      display: none; align-items: center; justify-content: center;
+      z-index: 1000;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px; min-width: 320px; max-width: 90%;
+      box-shadow: var(--shadow);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 16px; color: var(--primary-light); }
+    .modal p { color: var(--text-secondary); line-height: 1.5; }
+    .modal input[type="text"] { width: 100%; margin-bottom: 14px; }
+    .modal .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <h1>OBS Deck — Настройки</h1>
+
+  <!-- 1. Подключение -->
+  <div class="section" id="secConnection">
+    <div class="section-header" data-section="connection">
+      <span class="arrow">▶</span><h2>Подключение к OBS</h2>
+    </div>
+    <div class="section-body">
+      <div class="row">
+        <label>IP-адрес</label>
+        <input id="host" type="text" value="127.0.0.1" />
+        <label style="min-width:50px">Порт</label>
+        <input id="port" type="number" value="4455" style="max-width:100px" />
+      </div>
+      <div class="row">
+        <label>Пароль</label>
+        <input id="password" type="password" placeholder="Пароль WebSocket" />
+      </div>
+      <div class="row">
+        <button id="btnConnect" class="primary">Подключиться</button>
+        <button id="btnDisconnect" disabled>Отключиться</button>
+        <button id="btnTest">Проверить соединение</button>
+      </div>
+      <div id="status" class="status disconnected">Статус: не подключено</div>
+    </div>
+  </div>
+
+  <!-- 2. Колода -->
+  <div class="section" id="secDeck">
+    <div class="section-header" data-section="deck">
+      <span class="arrow">▶</span><h2>Колода кнопок</h2>
+    </div>
+    <div class="section-body">
+      <div class="row">
+        <label style="min-width:70px">Колонки</label>
+        <input id="gridCols" type="number" min="1" max="12" value="4" style="max-width:80px" />
+        <label style="min-width:60px">Строки</label>
+        <input id="gridRows" type="number" min="1" max="12" value="3" style="max-width:80px" />
+      </div>
+      <div class="row">
+        <label style="min-width:70px">Пресеты</label>
+        <button id="presetLarge" type="button">Крупные (3×2)</button>
+        <button id="presetMedium" type="button">Средние (4×3)</button>
+        <button id="presetSmall" type="button">Маленькие (6×4)</button>
+      </div>
+      <div class="row">
+        <label style="min-width:70px">Окно</label>
+        <label style="min-width:auto">Размер кнопки (px)</label>
+        <input id="fitCellSize" type="number" min="32" max="128" value="64" style="max-width:80px" />
+        <button id="btnFitPanel" type="button">Подогнать окно под кнопки</button>
+      </div>
+      <div class="page-list" id="pageList"></div>
+      <div class="row"><button id="btnAddPage">+ Добавить страницу</button></div>
+      <div class="editor-grid" id="editorGrid"></div>
+      <h2 style="margin-top:16px">Редактор кнопки</h2>
+      <div id="buttonEditor"><em style="color:#666">Выберите кнопку или создайте новую</em></div>
+    </div>
+  </div>
+
+  <!-- 3. Плавающая панель -->
+  <div class="section" id="secPanel">
+    <div class="section-header" data-section="panel">
+      <span class="arrow">▶</span><h2>Плавающая панель</h2>
+    </div>
+    <div class="section-body">
+      <div class="row">
+        <label style="min-width:auto"><input type="checkbox" id="chkAlwaysOnTop" checked /> Поверх всех окон</label>
+        <label style="min-width:auto"><input type="checkbox" id="chkLocked" /> Закрепить положение</label>
+      </div>
+      <div class="row">
+        <label style="min-width:auto"><input type="checkbox" id="chkStartMinimized" /> Запускать только панель (настройки — по правому клику)</label>
+      </div>
+      <div class="row">
+        <label style="min-width:auto"><input type="checkbox" id="chkShowTooltips" checked /> Показывать подсказки при наведении</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Оформление -->
+  <div class="section" id="secAppearance">
+    <div class="section-header" data-section="appearance">
+      <span class="arrow">▶</span><h2>Оформление панели</h2>
+    </div>
+    <div class="section-body">
+      <div class="row">
+        <label>Цвет фона</label>
+        <input type="color" id="apBgColor" value="#0a0e1a" />
+        <label style="min-width:auto">Прозрачность</label>
+        <input type="range" id="apBgOpacity" min="0" max="1" step="0.05" value="0.92" style="flex:1" />
+        <span id="apBgOpacityVal" style="min-width:36px;color:#aaa">0.92</span>
+      </div>
+      <div class="row">
+        <label style="min-width:auto"><input type="checkbox" id="apTransparentBg" /> Полностью прозрачный фон (только кнопки)</label>
+      </div>
+      <div class="row">
+        <label>Фон-картинка</label>
+        <input id="apBgImage" type="text" value="" readonly />
+        <button id="apPickBg" type="button">Выбрать…</button>
+        <button id="apClearBg" type="button">✕</button>
+      </div>
+      <div class="row">
+        <label>Скругление</label>
+        <input type="range" id="apBorderRadius" min="0" max="30" step="1" value="12" style="flex:1" />
+        <span id="apBorderRadiusVal" style="min-width:36px;color:#aaa">12px</span>
+      </div>
+      <div class="row">
+        <label>Отступ кнопок</label>
+        <input type="range" id="apGap" min="0" max="16" step="1" value="2" style="flex:1" />
+        <span id="apGapVal" style="min-width:36px;color:#aaa">2px</span>
+      </div>
+      <div class="row">
+        <label>Внутр. отступ</label>
+        <input type="range" id="apPadding" min="0" max="20" step="1" value="6" style="flex:1" />
+        <span id="apPaddingVal" style="min-width:36px;color:#aaa">6px</span>
+      </div>
+      <div class="row">
+        <label>Рамка</label>
+        <input type="color" id="apBorderColor" value="#6c5ce7" />
+        <input type="range" id="apBorderWidth" min="0" max="4" step="1" value="1" style="flex:1" />
+        <span id="apBorderWidthVal" style="min-width:36px;color:#aaa">1px</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Журнал -->
+  <div class="section" id="secLog">
+    <div class="section-header" data-section="log">
+      <span class="arrow">▶</span><h2>Журнал</h2>
+    </div>
+    <div class="section-body"><div id="log" class="log"></div></div>
+  </div>
+
+  <!-- Модальное окно ввода -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Введите название</h3>
+      <input id="modalInput" type="text" />
+      <div class="actions">
+        <button id="modalCancel">Отмена</button>
+        <button id="modalOk" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения закрытия -->
+  <div class="modal-backdrop" id="confirmCloseModal">
+    <div class="modal">
+      <h3>Несохранённые изменения</h3>
+      <p>В настройках есть несохранённые изменения. Сохранить их перед выходом?</p>
+      <div class="actions">
+        <button id="closeCancel">Отмена</button>
+        <button id="closeDiscard" class="danger">Выйти без сохранения</button>
+        <button id="closeSave" class="primary">Сохранить и выйти</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="settings.js"></script>
+  <script src="deck-editor.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      await window.deckEditor.init();
+    });
+    window.obsAPI.onStatus(({ status }) => {
+      if (status === 'connected') window.deckEditor.onObsConnected();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "obs-deck",
+  "version": "0.1.0",
+  "description": "Compact OBS Studio control deck",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.obsdeck.app",
+    "productName": "OBS Deck",
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

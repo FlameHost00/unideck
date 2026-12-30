@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>OBS Deck Panel</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #e8e8e8;
+      overflow: hidden;
+      user-select: none;
+    }
+    #panel {
+      display: flex; flex-direction: column; height: 100%;
+      background-color: rgba(10, 14, 26, 0.92);
+      border: 1px solid rgba(108, 92, 231, 0.25);
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 0 6px 6px 6px;
+      position: relative;
+    }
+    #panel-bg {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      border-radius: inherit;
+    }
+
+    #resize-hint {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 9;
+      opacity: 0;
+      transition: opacity 0.15s;
+      border-top: 2px solid rgba(162, 155, 254, 0.45);
+      border-left: 2px solid rgba(162, 155, 254, 0.45);
+      border-top-left-radius: 3px;
+    }
+    #panel:hover #resize-hint {
+      opacity: 1;
+    }
+    #drag-zone {
+      position: absolute; top: 0; left: 0; right: 0; height: 14px;
+      cursor: move; z-index: 10;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-app-region: no-drag;
+    }
+    #drag-zone::after {
+      content: ''; width: 44px; height: 3px; border-radius: 2px;
+      background: rgba(108, 92, 231, 0.55);
+      transition: background 0.15s;
+    }
+    #drag-zone:hover::after { background: rgba(162, 155, 254, 0.95); }
+    #drag-zone.hidden { display: none; }
+    #grid {
+      flex: 1; display: grid; gap: 2px;
+      overflow: hidden; height: 100%; min-height: 0;
+      padding-top: 14px; position: relative; z-index: 1;
+    }
+    .cell {
+      display: flex; align-items: stretch; justify-content: stretch;
+      overflow: visible; min-width: 0; min-height: 0;
+      height: 100%; position: relative;
+    }
+    .btn {
+      background: transparent; border: none; border-radius: 10px;
+      color: #e8e8e8; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      overflow: visible; position: relative; box-sizing: border-box;
+      transition: filter 0.1s; width: 100%; height: 100%;
+    }
+    .btn:hover { filter: brightness(1.15); }
+    .btn:active { filter: brightness(0.95); }
+    .btn.with-container { background: rgba(255,255,255,0.04); }
+    .btn .label {
+      text-align: center; line-height: 1.05; color: #fff;
+      z-index: 1; white-space: normal;
+      word-break: break-word; overflow-wrap: anywhere;
+      max-width: 100%; flex: 0 0 auto;
+    }
+    .btn-img {
+      width: 100%; height: 100%; max-width: 95%; max-height: 95%;
+      object-fit: contain; pointer-events: none;
+      display: block; margin: auto;
+    }
+    .btn.stack { flex-direction: column; gap: 2px; }
+    .btn-inner {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; width: 100%; height: 100%;
+      min-width: 0; min-height: 0; position: relative;
+    }
+    .btn-group {
+      display: inline-flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 3px; max-width: 100%; max-height: 100%;
+      position: relative; z-index: 2;
+    }
+    .btn-group.horizontal { flex-direction: row; gap: 6px; }
+    .btn-group .btn-img {
+      max-width: 100%; max-height: 72%; width: auto; height: auto; flex: 0 1 auto;
+    }
+    .btn-group.no-text .btn-img { max-height: 95%; max-width: 95%; }
+    .btn-group.horizontal .btn-img { max-height: 80%; max-width: 50%; }
+    .btn-group.no-text.horizontal .btn-img { max-height: 95%; max-width: 95%; }
+    .btn-group .label { flex: 0 0 auto; }
+
+    .btn-glowfill {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      border-radius: 10px;
+      background: radial-gradient(ellipse at center, var(--fill-color, rgba(108,92,231,0.12)) 0%, transparent 70%);
+      opacity: 0.9;
+    }
+
+    #pager {
+      display: none; justify-content: center; gap: 6px;
+      padding: 5px 0 0 0; flex-shrink: 0; position: relative; z-index: 2;
+    }
+    #pager.visible { display: flex; }
+    #pager button {
+      width: 22px; height: 5px; border-radius: 3px;
+      background: rgba(255,255,255,0.15); border: none; padding: 0; cursor: pointer;
+      transition: background .15s;
+    }
+    #pager button:hover { background: rgba(162,155,254,0.5); }
+    #pager button.active { background: #6c5ce7; }
+  </style>
+</head>
+<body>
+  <div id="panel">
+    <div id="panel-bg"></div>
+    <div id="resize-hint"></div>
+    <div id="drag-zone" title="Перетащить панель"></div>
+    <div id="grid"></div>
+    <div id="pager"></div>
+  </div>
+  <script src="panel.js"></script>
+</body>
+</html>
