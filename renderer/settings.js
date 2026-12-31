@@ -203,3 +203,83 @@ window.obsAPI.onConfirmClose(() => {
   document.getElementById('closeDiscard').onclick = () => finish('discard');
   document.getElementById('closeSave').onclick = () => finish('save');
 });
+
+// ===== Автообновление =====
+
+async function initUpdaterUI() {
+  try {
+    const { version } = await window.obsAPI.updaterGetVersion();
+    $('updCurrentVersion').textContent = version || '—';
+  } catch {}
+
+  window.obsAPI.onUpdaterStatus((payload) => {
+    const statusEl = $('updStatus');
+    const availEl = $('updAvailable');
+    const progWrap = $('updProgressWrap');
+    const progBar = $('updProgressBar');
+    const progText = $('updProgressText');
+    const downloadedEl = $('updDownloaded');
+
+    const s = payload.state;
+    if (s === 'checking') {
+      statusEl.textContent = 'Проверка обновлений…';
+      availEl.style.display = 'none';
+      progWrap.style.display = 'none';
+      downloadedEl.style.display = 'none';
+    } else if (s === 'available') {
+      statusEl.textContent = 'Найдено обновление.';
+      availEl.style.display = '';
+      progWrap.style.display = 'none';
+      downloadedEl.style.display = 'none';
+      $('updNewVersion').textContent = payload.version || '';
+      $('updReleaseNotes').textContent = payload.releaseNotes || '';
+      $('updModalVersion').textContent = payload.version || '';
+      $('updModalNotes').textContent = payload.releaseNotes || '';
+      document.getElementById('updateModal').classList.add('show');
+    } else if (s === 'not-available') {
+      statusEl.textContent = 'Установлена последняя версия.';
+      availEl.style.display = 'none';
+      progWrap.style.display = 'none';
+      downloadedEl.style.display = 'none';
+    } else if (s === 'error') {
+      statusEl.textContent = 'Ошибка проверки: ' + (payload.message || '');
+      availEl.style.display = 'none';
+    } else if (s === 'downloading') {
+      statusEl.textContent = 'Загрузка обновления…';
+      availEl.style.display = 'none';
+      progWrap.style.display = '';
+      const p = Math.round(payload.percent || 0);
+      progBar.style.width = p + '%';
+      progText.textContent = p + '%';
+    } else if (s === 'downloaded') {
+      statusEl.textContent = 'Обновление готово к установке.';
+      availEl.style.display = 'none';
+      progWrap.style.display = 'none';
+      downloadedEl.style.display = '';
+    }
+  });
+
+  $('updCheckBtn').onclick = async () => {
+    await window.obsAPI.updaterCheck();
+  };
+  $('updDownloadBtn').onclick = async () => {
+    await window.obsAPI.updaterDownload();
+  };
+  $('updLaterBtn').onclick = () => {
+    $('updAvailable').style.display = 'none';
+  };
+  $('updInstallBtn').onclick = async () => {
+    await window.obsAPI.updaterInstall();
+  };
+
+    // ===== Модальное окно обновления =====
+  document.getElementById('updModalLater').onclick = () => {
+    document.getElementById('updateModal').classList.remove('show');
+  };
+  document.getElementById('updModalDownload').onclick = async () => {
+    document.getElementById('updateModal').classList.remove('show');
+    await window.obsAPI.updaterDownload();
+  };
+}
+
+initUpdaterUI();

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>OBS Deck Panel</title>
+  <title>UniDeck Panel</title>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -107,6 +107,20 @@
     .btn-group.no-text .btn-img { max-height: 95%; max-width: 95%; }
     .btn-group.horizontal .btn-img { max-height: 80%; max-width: 50%; }
     .btn-group.no-text.horizontal .btn-img { max-height: 95%; max-width: 95%; }
+    .btn-group.color-block {
+      width: auto;
+      height: 95%;
+      max-height: 95%;
+      max-width: 95%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
     .btn-group .label { flex: 0 0 auto; }
 
     .btn-glowfill {

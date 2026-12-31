@@ -1,24 +1,43 @@
 {
-  "name": "obs-deck",
-  "version": "0.1.0",
-  "description": "Compact OBS Studio control deck",
+  "name": "unideck",
+  "version": "0.2.1",
+  "description": "UniDeck — universal compact deck for OBS and PC control",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win --x64"
+    "build": "electron-builder --win --x64",
+    "publish": "electron-builder --win --x64 --publish always"
   },
   "dependencies": {
-    "ws": "^8.18.0"
+    "ws": "^8.18.0",
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^33.0.0",
-    "electron-builder": "^25.0.0"
+    "electron-builder": "^25.0.0",
+    "sharp": "^0.33.0",
+    "png-to-ico": "^2.1.8"
   },
   "build": {
-    "appId": "com.obsdeck.app",
-    "productName": "OBS Deck",
+    "appId": "com.unideck.app",
+    "productName": "UniDeck",
+    "publish": {
+      "provider": "github",
+      "owner": "FlameHost00",
+      "repo": "unideck"
+    },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "assets/icon/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/icon/icon.ico",
+      "uninstallerIcon": "assets/icon/icon.ico",
+      "include": "build/installer.nsh"
     }
   }
 }

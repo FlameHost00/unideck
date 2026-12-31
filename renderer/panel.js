@@ -385,11 +385,13 @@ function renderButtonContent(el, btn, state) {
     const group = document.createElement('div');
     group.className = 'btn-group color-block' + (visibleText ? '' : ' no-text');
 
-    let bg = 'transparent';
-    if (btn.bgHighlight.enabled && state !== null) {
+    let bg;
+    if (state !== null) {
+      // Есть состояние ON/OFF — используем цвета из bgHighlight (вне зависимости от галочки)
       bg = isOn ? btn.bgHighlight.onColor : btn.bgHighlight.offColor;
-    } else if (state !== null) {
-      bg = isOn ? btn.bgHighlight.onColor : btn.bgHighlight.offColor;
+    } else {
+      // Состояние не определяется (например, профиль/коллекция) — показываем onColor как базовый
+      bg = btn.bgHighlight.onColor || '#6c5ce7';
     }
     group.style.backgroundColor = bg;
 
@@ -608,6 +610,7 @@ async function executeSingleAction(a) {
   } else if (a.type === 'previewScene') {
     await send('SetCurrentPreviewScene', { sceneName: a.target });
   } else if (a.type === 'mic') {
+    if (!a.target) return; // защита
     const op = a.operation || 'toggle';
     if (op === 'toggle') {
       const r = await send('GetInputMute', { inputName: a.target });

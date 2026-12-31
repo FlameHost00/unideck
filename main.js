@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const ObsClient = require('./obs-client');
 const { loadConfig, saveConfig, CONFIG_PATH } = require('./config-store');
+const { initUpdater, registerUpdaterIpc } = require('./updater');
 
 let mainWindow = null;
 let panelWindow = null;
@@ -34,8 +35,9 @@ function createMainWindow() {
   }
   mainWindow = new BrowserWindow({
     width: 720, height: 900,
-    title: 'OBS Deck — Настройки',
+    title: 'UniDeck — Настройки',
     backgroundColor: '#0a0e1a',
+    icon: path.join(__dirname, 'assets', 'icon', 'icon-256.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true, nodeIntegration: false
@@ -43,6 +45,9 @@ function createMainWindow() {
   });
   mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'settings.html'));
+  if (typeof initUpdater === 'function') {
+    initUpdater(mainWindow, panelWindow);
+  }
 
   mainWindow.on('close', async (e) => {
     if (isQuitting) return;
@@ -128,10 +133,13 @@ function createPanelWindow() {
 }
 
 // ===== Запуск =====
+app.disableHardwareAcceleration();
 app.whenReady().then(() => {
   createPanelWindow();
   const cfg = loadConfig();
   if (!cfg.panel.startMinimized) createMainWindow();
+  initUpdater(mainWindow, panelWindow);
+  registerUpdaterIpc(ipcMain);
   if (cfg.autoConnect) {
     setTimeout(() => {
       obs.connect(cfg.connection.host, Number(cfg.connection.port), cfg.connection.password || '');

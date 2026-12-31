@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <title>OBS Deck — Настройки</title>
+  <title>UniDeck — Настройки</title>
   <style>
     :root {
       color-scheme: dark;
@@ -64,12 +64,22 @@
 
     .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
     label { min-width: 90px; color: var(--text-secondary); }
-    input[type="text"], input[type="password"], input[type="number"], select {
+    input[type="text"], input[type="password"], input[type="number"] {
+      background-color: rgba(255,255,255,0.05);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      flex: 1; min-width: 100px; font-size: 14px;
+      outline: none; font-family: inherit;
+    }
+    
+    select {
       background-color: #1b2238;
       color: #e8e8e8;
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
-      padding: 7px 10px;
+      padding: 7px 30px 7px 10px;
       font-size: 14px;
       font-family: inherit;
       outline: none;
@@ -79,7 +89,6 @@
       background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a29bfe' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
       background-repeat: no-repeat;
       background-position: right 10px center;
-      padding-right: 30px;
     }
     input:focus, select:focus {
       border-color: var(--primary);
@@ -236,7 +245,6 @@
   </style>
 </head>
 <body>
-  <h1>OBS Deck — Настройки</h1>
 
   <!-- 1. Подключение -->
   <div class="section" id="secConnection">
@@ -360,6 +368,39 @@
     </div>
   </div>
 
+    <!-- Обновление -->
+  <div class="section" id="secUpdater">
+    <div class="section-header" data-section="updater">
+      <span class="arrow">▶</span><h2>Обновление</h2>
+    </div>
+    <div class="section-body">
+      <div class="row">
+        <label>Версия</label>
+        <span id="updCurrentVersion" style="color:#e8e8e8">—</span>
+        <button id="updCheckBtn">Проверить обновления</button>
+      </div>
+      <div id="updStatus" style="color:#8a8fa8;font-size:13px;margin:8px 0"></div>
+      <div id="updAvailable" style="display:none;margin-top:8px;padding:12px;background:rgba(108,92,231,0.1);border:1px solid var(--border-color);border-radius:8px">
+        <div style="color:#a29bfe;font-weight:600;margin-bottom:6px">Доступна новая версия <span id="updNewVersion"></span></div>
+        <div id="updReleaseNotes" style="color:#8a8fa8;font-size:12px;white-space:pre-wrap;margin-bottom:10px;max-height:120px;overflow-y:auto"></div>
+        <div style="display:flex;gap:8px">
+          <button id="updDownloadBtn" class="primary">Загрузить</button>
+          <button id="updLaterBtn">Позже</button>
+        </div>
+      </div>
+      <div id="updProgressWrap" style="display:none;margin-top:10px">
+        <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden">
+          <div id="updProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#6c5ce7,#a29bfe);transition:width .3s"></div>
+        </div>
+        <div id="updProgressText" style="font-size:12px;color:#8a8fa8;margin-top:4px">0%</div>
+      </div>
+      <div id="updDownloaded" style="display:none;margin-top:10px;padding:12px;background:rgba(0,184,148,0.12);border:1px solid rgba(0,184,148,0.35);border-radius:8px">
+        <div style="color:#7df0d0;font-weight:600;margin-bottom:8px">Обновление загружено</div>
+        <button id="updInstallBtn" class="primary">Перезапустить и установить</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 5. Журнал -->
   <div class="section" id="secLog">
     <div class="section-header" data-section="log">
@@ -389,6 +430,19 @@
         <button id="closeCancel">Отмена</button>
         <button id="closeDiscard" class="danger">Выйти без сохранения</button>
         <button id="closeSave" class="primary">Сохранить и выйти</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Модальное окно обновления -->
+  <div class="modal-backdrop" id="updateModal">
+    <div class="modal">
+      <h3>Доступно обновление</h3>
+      <p>Версия <strong id="updModalVersion"></strong></p>
+      <div id="updModalNotes" style="font-size:12px;color:#8a8fa8;white-space:pre-wrap;max-height:140px;overflow-y:auto;margin-bottom:12px"></div>
+      <div class="actions">
+        <button id="updModalLater">Позже</button>
+        <button id="updModalDownload" class="primary">Загрузить</button>
       </div>
     </div>
   </div>

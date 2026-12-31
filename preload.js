@@ -21,6 +21,11 @@ contextBridge.exposeInMainWorld('obsAPI', {
 
   fitPanel: (cols, rows, cellSize) => ipcRenderer.invoke('panel:fit', { cols, rows, cellSize }),
   updatePanelMinSize: (cols, rows) => ipcRenderer.invoke('panel:updateMinSize', { cols, rows }),
+  updaterCheck: () => ipcRenderer.invoke('updater:check'),
+  updaterDownload: () => ipcRenderer.invoke('updater:download'),
+  updaterInstall: () => ipcRenderer.invoke('updater:install'),
+  updaterGetVersion: () => ipcRenderer.invoke('updater:getVersion'),
+  onUpdaterStatus: (cb) => ipcRenderer.on('updater:status', (_e, p) => cb(p)),
 
   deckLoad: () => ipcRenderer.invoke('deck:load'),
   deckSave: (deck) => ipcRenderer.invoke('deck:save', deck),

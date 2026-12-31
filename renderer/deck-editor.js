@@ -437,6 +437,14 @@ function migrateButton(btn) {
         });
         const opSel = paramsEl.querySelector('.p-op');
         opSel.value = action.operation || 'toggle';
+        // === НОВОЕ: выставить значения по умолчанию в action ===
+        if (!action.target && obsAudioInputs.length) {
+          action.target = obsAudioInputs[0].name;
+          sel.value = action.target;
+        }
+        if (!action.operation) {
+          action.operation = 'toggle';
+        }
         sel.onchange = () => { action.target = sel.value; saveDeck(); renderGrid(); };
         opSel.onchange = () => { action.operation = opSel.value; saveDeck(); renderGrid(); };
       } else if (t === 'source') {
